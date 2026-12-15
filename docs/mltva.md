@@ -319,49 +319,14 @@ Various extensions have been made to this approach. The [eigenfeatures](https://
 
 ### Fisherfaces
 
-[Fisherfaces](https://cseweb.ucsd.edu/classes/wi14/cse152-a/fisherface-pami97.pdf) were proposed by Belhumeur, Hespanha and Kriegman in 1997 to address the main weakness of eigenfaces.
+[Fisherfaces](https://cseweb.ucsd.edu/classes/wi14/cse152-a/fisherface-pami97.pdf) (Belhumeur et al., 1997) address the main weakness of eigenfaces. PCA is *unsupervised*: it keeps the directions of maximum variance, regardless of whether this variance comes from different identities or simply from changes in lighting or facial expression of the same person. In practice, the main eigenfaces often capture illumination rather than identity.
 
-**Motivation**
-
-PCA is an *unsupervised* method: it finds the directions of maximum variance of the whole dataset, without using the identity labels of the faces. However, not all variance is useful for recognition. Much of the variation between face images is due to changes in lighting or facial expression, and these changes can be larger than the differences between two different people. As a consequence, the main eigenfaces often capture illumination rather than identity. In fact, Belhumeur et al. observed that discarding the first three principal components improves the robustness of eigenfaces to lighting changes, although some useful information may also be lost.
-
-Fisherfaces take a *supervised* approach instead: since the training images are labeled with the identity of each person, we can look for the projection that best **separates the classes** (people), rather than the one that best represents the data.
-
-**Linear Discriminant Analysis (LDA)**
-
-LDA, also known as Fisher's Linear Discriminant (hence the name of the method), looks for a projection in which samples of the same class are close together and samples of different classes are far apart. Let us assume that we have \(C\) classes (people), where class \(c\) contains \(n_c\) flattened face images with mean \(\mu_c\), and let \(\mu\) be the mean of all the images. We define two scatter matrices:
-
-- The **between-class scatter matrix**, which measures how far the class means are from each other:
-
-$$S_B=\sum_{c=1}^{C} n_c\,(\mu_c-\mu)(\mu_c-\mu)^T$$
-
-- The **within-class scatter matrix**, which measures how spread out the images of each class are around their own mean:
-
-$$S_W=\sum_{c=1}^{C}\sum_{x \in \text{class } c}(x-\mu_c)(x-\mu_c)^T$$
-
-LDA searches for the projection matrix \(W\) that maximizes the ratio between the between-class and the within-class scatter of the projected samples:
+Fisherfaces use instead the identity labels of the training images and apply **Linear Discriminant Analysis (LDA)**, also known as Fisher's Linear Discriminant. LDA looks for the projection that best **separates the classes** (people): images of the same person should be close together, while images of different people should be far apart. More formally, it maximizes the ratio between the *between-class* scatter \(S_B\) (how far the mean faces of different people are from each other) and the *within-class* scatter \(S_W\) (how spread out the images of each person are):
 
 $$W_{opt}=\arg\max_{W}\frac{\left|W^T S_B W\right|}{\left|W^T S_W W\right|}$$
 
-The columns of \(W_{opt}\) are the eigenvectors of the generalized eigenvalue problem \(S_B w_i=\lambda_i S_W w_i\) with the largest eigenvalues. Since \(S_B\) is built from \(C\) class means, its rank is at most \(C-1\), so LDA yields **at most \(C-1\) useful projection directions**. Reshaped as images, these vectors are called **fisherfaces**.
+With \(C\) people, LDA yields at most \(C-1\) projection directions, which reshaped as images are called fisherfaces. Since there are usually far fewer training images than pixels, PCA is first applied to reduce the dimensionality, and then LDA is applied in this reduced space. Recognition is then performed exactly as with eigenfaces, by projecting the faces and comparing them with a nearest neighbor classifier.
 
-**The small sample size problem**
-
-In face recognition, the number of training images \(Z\) is much smaller than the number of pixels \(K^2\). Therefore, the \(K^2 \times K^2\) matrix \(S_W\) has rank at most \(Z-C\) and is singular, so the LDA problem above cannot be solved directly. Fisherfaces overcome this issue with a two-step projection:
-
-1. Apply PCA to reduce the dimensionality of the images to \(Z-C\), so that the within-class scatter matrix becomes non-singular.
-2. Apply LDA in the reduced space to obtain at most \(C-1\) dimensions.
-
-The final projection is the composition of both steps: \(W_{opt}^T=W_{lda}^T\,W_{pca}^T\).
-
-**Recognition**
-
-Recognition is performed exactly as with eigenfaces: the mean face is subtracted from the query image, the result is projected onto the fisherfaces, and the projected vector is compared with the projections of the known faces, for example using a nearest neighbor classifier.
-
-**Discussion**
-
-In the experiments of Belhumeur et al., Fisherfaces obtained much lower error rates than eigenfaces on datasets with strong variations in lighting and facial expression. In addition, the representation is very compact, since it has at most \(C-1\) dimensions.
-
-On the other hand, Fisherfaces require several training images per person, ideally covering the variations (e.g., lighting conditions) expected at test time, since LDA learns which variations should be ignored from the within-class scatter. Like eigenfaces, it is a linear method that relies on well-aligned faces, and it does not handle large changes in pose.
+Fisherfaces are much more robust than eigenfaces to changes in lighting and facial expression, and yield a very compact representation. However, they require several training images per person, and, like eigenfaces, they rely on well-aligned faces and do not handle large pose variations.
 
 Both methods are available in OpenCV (in the `face` module of `opencv-contrib-python`) through `cv2.face.EigenFaceRecognizer_create()` and `cv2.face.FisherFaceRecognizer_create()`.
