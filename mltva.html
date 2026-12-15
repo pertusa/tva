@@ -673,41 +673,13 @@ Para ejercicio: https://github.com/varunjain3/EigenFaces/blob/master/EigenFace_M
 
 <p>Various extensions have been made to this approach. The <a href="https://ieeexplore.ieee.org/abstract/document/531802">eigenfeatures</a> method combines facial metrics (measuring distance between facial features) with the eigenface representation. Fisherfaces, described next, use linear discriminant analysis (LDA) and are less sensitive to variations in lighting and facial expression.</p>
 <h3 id="fisherfaces">Fisherfaces<a class="headerlink" href="#fisherfaces" title="Permanent link">&para;</a></h3>
-<p><a href="https://cseweb.ucsd.edu/classes/wi14/cse152-a/fisherface-pami97.pdf">Fisherfaces</a> were proposed by Belhumeur, Hespanha and Kriegman in 1997 to address the main weakness of eigenfaces.</p>
-<p><strong>Motivation</strong></p>
-<p>PCA is an <em>unsupervised</em> method: it finds the directions of maximum variance of the whole dataset, without using the identity labels of the faces. However, not all variance is useful for recognition. Much of the variation between face images is due to changes in lighting or facial expression, and these changes can be larger than the differences between two different people. As a consequence, the main eigenfaces often capture illumination rather than identity. In fact, Belhumeur et al. observed that discarding the first three principal components improves the robustness of eigenfaces to lighting changes, although some useful information may also be lost.</p>
-<p>Fisherfaces take a <em>supervised</em> approach instead: since the training images are labeled with the identity of each person, we can look for the projection that best <strong>separates the classes</strong> (people), rather than the one that best represents the data.</p>
-<p><strong>Linear Discriminant Analysis (LDA)</strong></p>
-<p>LDA, also known as Fisher's Linear Discriminant (hence the name of the method), looks for a projection in which samples of the same class are close together and samples of different classes are far apart. Let us assume that we have <script type="math/tex">C</script> classes (people), where class <script type="math/tex">c</script> contains <script type="math/tex">n_c</script> flattened face images with mean <script type="math/tex">\mu_c</script>, and let <script type="math/tex">\mu</script> be the mean of all the images. We define two scatter matrices:</p>
-<ul>
-<li>The <strong>between-class scatter matrix</strong>, which measures how far the class means are from each other:</li>
-</ul>
-<p>
-<script type="math/tex; mode=display">S_B=\sum_{c=1}^{C} n_c\,(\mu_c-\mu)(\mu_c-\mu)^T</script>
-</p>
-<ul>
-<li>The <strong>within-class scatter matrix</strong>, which measures how spread out the images of each class are around their own mean:</li>
-</ul>
-<p>
-<script type="math/tex; mode=display">S_W=\sum_{c=1}^{C}\sum_{x \in \text{class } c}(x-\mu_c)(x-\mu_c)^T</script>
-</p>
-<p>LDA searches for the projection matrix <script type="math/tex">W</script> that maximizes the ratio between the between-class and the within-class scatter of the projected samples:</p>
+<p><a href="https://cseweb.ucsd.edu/classes/wi14/cse152-a/fisherface-pami97.pdf">Fisherfaces</a> (Belhumeur et al., 1997) address the main weakness of eigenfaces. PCA is <em>unsupervised</em>: it keeps the directions of maximum variance, regardless of whether this variance comes from different identities or simply from changes in lighting or facial expression of the same person. In practice, the main eigenfaces often capture illumination rather than identity.</p>
+<p>Fisherfaces use instead the identity labels of the training images and apply <strong>Linear Discriminant Analysis (LDA)</strong>, also known as Fisher's Linear Discriminant. LDA looks for the projection that best <strong>separates the classes</strong> (people): images of the same person should be close together, while images of different people should be far apart. More formally, it maximizes the ratio between the <em>between-class</em> scatter <script type="math/tex">S_B</script> (how far the mean faces of different people are from each other) and the <em>within-class</em> scatter <script type="math/tex">S_W</script> (how spread out the images of each person are):</p>
 <p>
 <script type="math/tex; mode=display">W_{opt}=\arg\max_{W}\frac{\left|W^T S_B W\right|}{\left|W^T S_W W\right|}</script>
 </p>
-<p>The columns of <script type="math/tex">W_{opt}</script> are the eigenvectors of the generalized eigenvalue problem <script type="math/tex">S_B w_i=\lambda_i S_W w_i</script> with the largest eigenvalues. Since <script type="math/tex">S_B</script> is built from <script type="math/tex">C</script> class means, its rank is at most <script type="math/tex">C-1</script>, so LDA yields <strong>at most <script type="math/tex">C-1</script> useful projection directions</strong>. Reshaped as images, these vectors are called <strong>fisherfaces</strong>.</p>
-<p><strong>The small sample size problem</strong></p>
-<p>In face recognition, the number of training images <script type="math/tex">Z</script> is much smaller than the number of pixels <script type="math/tex">K^2</script>. Therefore, the <script type="math/tex">K^2 \times K^2</script> matrix <script type="math/tex">S_W</script> has rank at most <script type="math/tex">Z-C</script> and is singular, so the LDA problem above cannot be solved directly. Fisherfaces overcome this issue with a two-step projection:</p>
-<ol>
-<li>Apply PCA to reduce the dimensionality of the images to <script type="math/tex">Z-C</script>, so that the within-class scatter matrix becomes non-singular.</li>
-<li>Apply LDA in the reduced space to obtain at most <script type="math/tex">C-1</script> dimensions.</li>
-</ol>
-<p>The final projection is the composition of both steps: <script type="math/tex">W_{opt}^T=W_{lda}^T\,W_{pca}^T</script>.</p>
-<p><strong>Recognition</strong></p>
-<p>Recognition is performed exactly as with eigenfaces: the mean face is subtracted from the query image, the result is projected onto the fisherfaces, and the projected vector is compared with the projections of the known faces, for example using a nearest neighbor classifier.</p>
-<p><strong>Discussion</strong></p>
-<p>In the experiments of Belhumeur et al., Fisherfaces obtained much lower error rates than eigenfaces on datasets with strong variations in lighting and facial expression. In addition, the representation is very compact, since it has at most <script type="math/tex">C-1</script> dimensions.</p>
-<p>On the other hand, Fisherfaces require several training images per person, ideally covering the variations (e.g., lighting conditions) expected at test time, since LDA learns which variations should be ignored from the within-class scatter. Like eigenfaces, it is a linear method that relies on well-aligned faces, and it does not handle large changes in pose.</p>
+<p>With <script type="math/tex">C</script> people, LDA yields at most <script type="math/tex">C-1</script> projection directions, which reshaped as images are called fisherfaces. Since there are usually far fewer training images than pixels, PCA is first applied to reduce the dimensionality, and then LDA is applied in this reduced space. Recognition is then performed exactly as with eigenfaces, by projecting the faces and comparing them with a nearest neighbor classifier.</p>
+<p>Fisherfaces are much more robust than eigenfaces to changes in lighting and facial expression, and yield a very compact representation. However, they require several training images per person, and, like eigenfaces, they rely on well-aligned faces and do not handle large pose variations.</p>
 <p>Both methods are available in OpenCV (in the <code>face</code> module of <code>opencv-contrib-python</code>) through <code>cv2.face.EigenFaceRecognizer_create()</code> and <code>cv2.face.FisherFaceRecognizer_create()</code>.</p>
 
 
