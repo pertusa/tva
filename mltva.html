@@ -299,6 +299,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#fisherfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      Fisherfaces
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -390,6 +399,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#fisherfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      Fisherfaces
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -413,38 +431,38 @@
 
 <h1 id="machine-learning-methods-for-computer-vision">Machine Learning methods for Computer Vision<a class="headerlink" href="#machine-learning-methods-for-computer-vision" title="Permanent link">&para;</a></h1>
 <p>As we have seen, before the deep learning era most computer vision methods used handcrafted features. The difficulty of selecting the most suitable features for a vision task has hindered the reliability of such methods for image detection, classification, and segmentation.</p>
-<p>Nonetheless, some traditional machine learning methods have been successfully applied to computer vision. In this unit, we will examine some of them, including dimensionality reduction (particularly, Bag of Words applied to local descriptors), and face detection and recognition (Viola-Jones and EigenFaces), which have been successfully applied in the literature.</p>
+<p>Nonetheless, some traditional machine learning methods have been successfully applied to computer vision. In this unit, we will examine some of them, including fixed-length image representations built from local descriptors (Bag of Words), and face detection and recognition (Viola-Jones, and Eigenfaces/Fisherfaces, which rely on the dimensionality reduction techniques PCA and LDA), which have been successfully applied in the literature.</p>
 <h2 id="bag-of-features">Bag of Features<a class="headerlink" href="#bag-of-features" title="Permanent link">&para;</a></h2>
-<p>The Bag of Features (BoF) method, also known as Bag of Words (BoW), can be reduce the dimensionality of local descriptors.  BoW represents image features, and is inspired by the bag-of-words model often used in the context of Natural Language Processing, hence its name. </p>
-<p>This section explains the BOW method formally.</p>
-<p>Let's consider a training dataset <script type="math/tex">𝐷=\{𝑥_1,…,𝑥_𝑁\}</script> of <script type="math/tex">𝑁</script> training images. Note that an image <script type="math/tex">𝑥_𝑖\in 𝐷</script> may contain a different number of features (keypoints and descriptors) than another image. One of the main problems of SIFT or SURF is that performing a similarity search between two images implies matching all points from one image <script type="math/tex">x_i</script> with the points of another image <script type="math/tex">x_j</script>, which is a very costly procedure with a complexity <script type="math/tex">O(NM)</script>, being <script type="math/tex">N</script> and <script type="math/tex">M</script> the number of keypoints of <script type="math/tex">x_i</script> and <script type="math/tex">x_j</script>, respectively.  </p>
-<p>BoW extracts a single feature vector of fixed size <script type="math/tex">𝑘</script> for any image independently of its number of keypoints. </p>
+<p>The Bag of Features (BoF) method, also known as Bag of Words (BoW), builds a single fixed-length representation of an image from its (variable number of) local descriptors. It is inspired by the bag-of-words model often used in the context of Natural Language Processing, hence its name. Note that BoW is an <em>encoding</em> rather than a dimensionality reduction technique: the size <script type="math/tex">k</script> of the resulting vector is often larger than the dimensionality of each local descriptor (e.g., 128 for SIFT).</p>
+<p>This section explains the BoW method formally.</p>
+<p>Let's consider a training dataset <script type="math/tex">D=\{x_1,\dots,x_N\}</script> of <script type="math/tex">N</script> training images. Note that an image <script type="math/tex">x_i\in D</script> may contain a different number of features (keypoints and descriptors) than another image. One of the main problems of SIFT or SURF is that performing a similarity search between two images implies matching all points from one image <script type="math/tex">x_i</script> with the points of another image <script type="math/tex">x_j</script>, which is a very costly procedure with a complexity <script type="math/tex">O(NM)</script>, being <script type="math/tex">N</script> and <script type="math/tex">M</script> the number of keypoints of <script type="math/tex">x_i</script> and <script type="math/tex">x_j</script>, respectively.  </p>
+<p>BoW extracts a single feature vector of fixed size <script type="math/tex">k</script> for any image independently of its number of keypoints. </p>
 <!-- Explicación: https://ai.stackexchange.com/questions/21914/what-are-bag-of-features-in-computer-vision -->
 
 <p>The BoW process can be divided into three steps:</p>
 <ol>
 <li>
 <p><strong>Feature extraction</strong> 
-   First, we extract the features (i.e., keypoints and descriptors) from all images in the training dataset <script type="math/tex">𝐷</script>. This can be done, for example, using SIFT. Let <script type="math/tex">𝐹=\{𝑓_1,…,𝑓_𝑀\}</script> be the set of descriptors extracted from all training images in <script type="math/tex">𝐷</script>. So, <script type="math/tex">𝑓_𝑖</script> may be a descriptor that belongs to any of the training examples (it is not stored to which one).</p>
+   First, we extract the features (i.e., keypoints and descriptors) from all images in the training dataset <script type="math/tex">D</script>. This can be done, for example, using SIFT. Let <script type="math/tex">F=\{f_1,\dots,f_M\}</script> be the set of descriptors extracted from all training images in <script type="math/tex">D</script>. So, <script type="math/tex">f_i</script> may be a descriptor that belongs to any of the training examples (it is not stored to which one).</p>
 </li>
 <li>
 <p><strong>Codebook generation</strong>.
-   In this step, we cluster all descriptors <script type="math/tex">𝐹=\{𝑓_1,…,𝑓_𝑀\}</script> into <script type="math/tex">𝑘</script> clusters using <script type="math/tex">k</script>-means (or another clustering algorithm. Therefore, we have <script type="math/tex">𝑘</script> clusters, each of them with a centroid <script type="math/tex">𝐶=\{𝑐_1,…,𝑐_𝑘\}</script>. These centroids represent the main features present in the whole training dataset <script type="math/tex">𝐷</script>. In this context, they are often known as codewords or visual words (hence the name bag-of-visual-words). The set of codewords <script type="math/tex">𝐶</script> is often called a codebook or vocabulary.</p>
+   In this step, we cluster all descriptors <script type="math/tex">F=\{f_1,\dots,f_M\}</script> into <script type="math/tex">k</script> clusters using <script type="math/tex">k</script>-means (or another clustering algorithm). Therefore, we have <script type="math/tex">k</script> clusters, each of them with a centroid <script type="math/tex">C=\{c_1,\dots,c_k\}</script>. These centroids represent the main features present in the whole training dataset <script type="math/tex">D</script>. In this context, they are often known as codewords or visual words (hence the name bag-of-visual-words). The set of codewords <script type="math/tex">C</script> is often called a codebook or vocabulary.</p>
 </li>
 <li>
 <p><strong>Feature vector generation</strong>.
-   In this last step, given a new image <script type="math/tex">𝑢∉𝐷</script>, we  represent <script type="math/tex">𝑢</script> as a <script type="math/tex">𝑘</script>-dimensional vector (where <script type="math/tex">𝑘</script> is the number of codewords). To do that, we need to follow the following steps: 
-   1) Extract the raw features from <script type="math/tex">𝑢</script> with e.g. SIFT (as we did for the training images). Let the descriptors of <script type="math/tex">𝑢</script> be <script type="math/tex">𝑈=\{𝑢_1,…,𝑢_{|𝑈|}\}</script>. 
-   2) Create a vector <script type="math/tex">𝐼</script> of size <script type="math/tex">𝑘</script> filled with zeros, where the <script type="math/tex">𝑖</script>th element of <script type="math/tex">𝐼</script> corresponds to the <script type="math/tex">𝑖</script>th codeword (or cluster).
-   3) For each descriptor <script type="math/tex">𝑢_𝑖</script>, find the closest codeword (or centroid) in <script type="math/tex">𝐶</script>. Once found, increment the value at the <script type="math/tex">𝑗</script>th position of <script type="math/tex">𝐼</script> (i.e., initially, from zero to one), where <script type="math/tex">𝑗</script> is the closest codeword to the descriptor <script type="math/tex">𝑢_𝑖</script> of the query image. The distance between <script type="math/tex">𝑢_𝑖</script> and any of the codewords can be computed with the Euclidean distance, for example. </p>
+   In this last step, given a new image <script type="math/tex">u\notin D</script>, we represent <script type="math/tex">u</script> as a <script type="math/tex">k</script>-dimensional vector (where <script type="math/tex">k</script> is the number of codewords). To do that, we need to follow the following steps: 
+   1) Extract the raw features from <script type="math/tex">u</script> with e.g. SIFT (as we did for the training images). Let the descriptors of <script type="math/tex">u</script> be <script type="math/tex">U=\{u_1,\dots,u_{|U|}\}</script>. 
+   2) Create a vector <script type="math/tex">I</script> of size <script type="math/tex">k</script> filled with zeros, where the <script type="math/tex">i</script>th element of <script type="math/tex">I</script> corresponds to the <script type="math/tex">i</script>th codeword (or cluster).
+   3) For each descriptor <script type="math/tex">u_i</script>, find the closest codeword (or centroid) in <script type="math/tex">C</script>. Once found, increment the value at the <script type="math/tex">j</script>th position of <script type="math/tex">I</script> (i.e., initially, from zero to one), where <script type="math/tex">j</script> is the closest codeword to the descriptor <script type="math/tex">u_i</script> of the query image. The distance between <script type="math/tex">u_i</script> and any of the codewords can be computed with the Euclidean distance, for example. </p>
 </li>
 </ol>
-<p>At the end of this process, we obtain a feature vector <script type="math/tex">𝐼</script> of size <script type="math/tex">k</script> that represents a <strong>histogram of codewords</strong> for the query image. Here is an illustrative example of such a histogram:</p>
+<p>At the end of this process, we obtain a feature vector <script type="math/tex">I</script> of size <script type="math/tex">k</script> that represents a <strong>histogram of codewords</strong> for the query image. Here is an illustrative example of such a histogram:</p>
 <p><img alt="BOW" src="images/bow.jpg" /></p>
 <p>As can be seen, an image can be represented by a histogram of codewords. In this example, for the sake of clarity there are only 4 codewords.</p>
 <p>Alternatively, we can use the tf-idf rather than the codeword frequency. In that case, instead of representing each image with a vector containing the frequency of the codewords, it is represented with the frequency of the codewords weighted by their presence in other images. </p>
 <!---
-### Implementation in OpenCV
+### Implementation in OpenCV
 
 With the following code, we can train a BoW codebook from the SIFT descriptors extracted from all the images in a training set:
 
@@ -484,7 +502,7 @@ You can see complete code examples for training and recognition with BOW [here](
 --->
 
 <h2 id="face-detection">Face detection<a class="headerlink" href="#face-detection" title="Permanent link">&para;</a></h2>
-<p>Identifying human faces in digital images is one of the few computer vision tasks that has been succesfully approached using machine learning. </p>
+<p>Identifying human faces in digital images is one of the first computer vision tasks in which machine learning was successfully deployed at a large scale (for example, in consumer digital cameras). </p>
 <p><img alt="Face detection. Source: https://en.wikipedia.org/wiki/Face_detection#/media/File:Face_detection.jpg" src="images/Face_detection.jpg" /></p>
 <p>Face detection can be considered as a specific type of object detection. The goal of object detection methods is to find the bounding boxes (locations and sizes) of specific objects in an image. </p>
 <!--
@@ -526,7 +544,7 @@ https://www.cs.ubc.ca/~lowe/425/slides/13-ViolaJones.pdf
 <p><strong>1. Haar features</strong></p>
 <p>The Viola-Jones algorithm uses a set of features similar to Haar wavelets, which are a set of square-shaped functions. More specifically, the algorithm uses three types of Haar-like features represented in the following figure:</p>
 <p><img alt="Haar features" src="images/haar.png" /></p>
-<p>In these boxes, white represents 1, and black is -1. Therefore, when convolving a feature with a part of the image, the sum of the pixels which lie within the white rectangles are subtracted from the sum of pixels in the black rectangles.</p>
+<p>In these boxes, white represents 1, and black is -1. Therefore, when convolving a feature with a part of the image, the sum of the pixels which lie within the black rectangles is subtracted from the sum of pixels in the white rectangles.</p>
 <p>The feature value will be around zero for “flat regions” where all the pixels have the same value. However, a large feature value will be obtained in regions where the pixels in the black and white rectangles are very different.</p>
 <p>As shown below, the following features are very important in face detection since the eye region is darker than the cheeks, and also darker than the nose region. </p>
 <p><img alt="Haar features. Source: https://www.baeldung.com/cs/viola-jones-algorithm#:~:text=Viola%2DJones%20algorithm%20is%20a,primarily%20conceived%20for%20face%20detection." src="images/fig2.jpeg" /></p>
@@ -547,7 +565,7 @@ https://www.cs.ubc.ca/~lowe/425/slides/13-ViolaJones.pdf
 <p>
 <script type="math/tex; mode=display">\sum_{\substack{x_0<x \leq x_1 \\ y_0<y \leq y_1}} I(x, y)=ii(D)+ii(A)-ii(B)-ii(C)</script>
 </p>
-<p>Therefore, the calculation of the feature value for a black or white region is straighforward and very efficient, requiring only three sums. </p>
+<p>Therefore, the calculation of the feature value for a black or white region is straightforward and very efficient, requiring only three sums. </p>
 <!--
 COJONUDO EJERCICIO: https://github.com/varunjain3/EigenFaces#1.-Viola-Jones-Face-Detection
 -->
@@ -572,15 +590,15 @@ https://www.youtube.com/watch?v=O7J9Dl1cWmM
 </ol>
 <p>Ultimately, a robust classifier is built with the weighted combination of the individual models.</p>
 <p>In the context of Viola-Jones method, AdaBoost is used to select a small number of relevant visual features. Within any image sub-window, the total number of Haar-like features is very large (far larger than the number of pixels). In order to ensure fast classification, the learning process must exclude a large majority of the available features and focus on a small set of critical features. </p>
-<p>Feature selection is achieved through a simple modification of AdaBoost: The weak learner is constrained so that each weak classifier returned depends only of a single feature. As a result, each stage of the boosting process (which selects a new weak classifier) can be seen as a feature selection process. </p>
-<p>Viola-Jones uses feature selection to select the best 6,000 features, although the method already achieves an accuracy of 95% with the best 200 features.</p>
+<p>Feature selection is achieved through a simple modification of AdaBoost: The weak learner is constrained so that each weak classifier returned depends only on a single feature. As a result, each stage of the boosting process (which selects a new weak classifier) can be seen as a feature selection process. </p>
+<p>AdaBoost-based feature selection is very effective: according to the original paper, a single classifier built with only the best 200 features already achieves a detection rate of 95% with a false positive rate of 1 in 14,084. The final detector, described below, uses about 6,000 features in total, distributed across the stages of a cascade.</p>
 <p>The best two features chosen are shown in the previous figure (see 1. Haar features). They are focused on the detection of the eyes and the nose.</p>
 <p><strong>4. Classifier Cascades</strong></p>
-<p>The Viola-Jones method uses sliding windows on the image (originally of size 24x24) and, for each window, 6,000 features are selected to detect if there is a face on a given region. </p>
-<p>Nonetheless, with 6,000 features the complexity is still too high for real-time processing, so the authors found another solution. Since most pixels in an image do not correspond to faces, they devised a method to quickly detect if a window had face pixels, and discard it if not.</p>
+<p>The Viola-Jones method uses sliding windows on the image (originally of size 24x24) and must decide, for each window, whether it contains a face. </p>
+<p>Nonetheless, evaluating all 6,000 features on every window would be too slow for real-time processing, so the authors found another solution. Since most pixels in an image do not correspond to faces, they devised a method to quickly detect if a window had face pixels, and discard it if not.</p>
 <p>To achieve this, Viola-Jones employed a cascade of classifiers, also trained with AdaBoost. Instead of applying the 6,000 features per window, the features were placed in different stages in a hierarchical manner (each with its own classifier). If in the first stage, the window returns that there is no face, it is discarded and the following ones are not considered. If it passes, the second stage is applied, and this continues until the final stage is reached (if it passes all stages, then it is a face).</p>
 <p><img alt="Cascade of classifiers. Source: Viola-Jones paper" src="images/cascadehaar.jpg" /></p>
-<p>The 6,000 features were separated into 38 stages with 1, 10, 25, 25 and 50 features in the first five stages, placing the best features first.</p>
+<p>The 6,000 features were separated into 38 stages with 1, 10, 25, 25 and 50 features in the first five stages, placing the best features first. Since most windows are rejected by the first stages, on average only about 10 features are evaluated per window.</p>
 <h2 id="face-recognition">Face recognition<a class="headerlink" href="#face-recognition" title="Permanent link">&para;</a></h2>
 <p>A facial recognition system aims to match a human face against a dataset of faces. Such a system is typically employed to authenticate users through identity verification services, and works by pinpointing and measuring facial features from a given image.</p>
 <p>Eigenfaces is a remarkable face recognition technique that has been widely used on devices before the deep learning emerged. We are going to describe it next. </p>
@@ -599,7 +617,7 @@ https://www.youtube.com/watch?v=O7J9Dl1cWmM
 </ol>
 <p>Here you can see some examples of eigenfaces:</p>
 <p><img alt="Eigenfaces. Source: https://en.wikipedia.org/wiki/Eigenface" src="images/Eigenfaces.png" /></p>
-<p>Any human face can be considered to be a combination of these standard eigenfaces. For example, one's face might be composed of the average face plus 10% from eigenface 1.55% from eigenface 2, and even −3% from eigenface 3. Remarkably, it does not take many eigenfaces combined together to achieve a fair approximation of most faces. </p>
+<p>Any human face can be considered to be a combination of these standard eigenfaces. For example, one's face might be composed of the average face plus 10% from eigenface 1, 55% from eigenface 2, and even −3% from eigenface 3. (These percentages are just an intuitive way of describing the weights; in practice, the weights are projection coefficients that are not bounded nor required to add up to 100%.) Remarkably, it does not take many eigenfaces combined together to achieve a fair approximation of most faces. </p>
 <p><strong>Methodology</strong></p>
 <p>To better understand the eigenfaces method, in this section we follow the <a href="https://pyimagesearch.com/2021/05/10/opencv-eigenfaces-for-face-recognition/">explanation from Adrian Rosebrock</a> that is summarized next.</p>
 <p>To train the eigenfaces algorithm, we need to form a single vector from the image. This is accomplished by flattening each image into a <script type="math/tex">K^2</script>-dim vector. All we have done here is taken a <script type="math/tex">K×K</script> image and concatenated all of the rows together, forming a single and long <script type="math/tex">K^2</script> list of grayscale pixel intensities.</p>
@@ -614,31 +632,31 @@ https://www.youtube.com/watch?v=O7J9Dl1cWmM
 <li>Subtract the <script type="math/tex">\mu_{i}</script> from each column <script type="math/tex">c_{i}</script>. This is called mean centering the data and is a required step when performing PCA.</li>
 <li>Now that our matrix <script type="math/tex">M</script> has been mean centered, compute the covariance matrix.</li>
 <li>Perform an eigenvalue decomposition on the covariance matrix to get the eigenvalues <script type="math/tex">\lambda_{i}</script> and eigenvectors <script type="math/tex">\mathbf{X_{i}}</script>.</li>
-<li>Sort <script type="math/tex">\mathbf{X_{i}}</script> by <script type="math/tex">|\lambda_{i}|</script>, largest to smallest.</li>
-<li>Take the top <script type="math/tex">N</script> eigenvectors with the largest corresponding eigenvalue magnitude.</li>
-<li>Transform the input data by projecting (i.e., taking the dot product) it onto the space created by the top <script type="math/tex">N</script> eigenvectors. <strong>These eigenvectors are called our eigenfaces.</strong></li>
+<li>Sort <script type="math/tex">\mathbf{X_{i}}</script> by <script type="math/tex">\lambda_{i}</script>, largest to smallest (since the covariance matrix is positive semidefinite, all its eigenvalues are non-negative).</li>
+<li>Take the top <script type="math/tex">N</script> eigenvectors with the largest corresponding eigenvalues.</li>
+<li>Transform the mean-centered input data by projecting (i.e., taking the dot product) it onto the space created by the top <script type="math/tex">N</script> eigenvectors. <strong>These eigenvectors are called our eigenfaces.</strong></li>
 </ol>
 <p>Before we perform actual face identification using the Eigenfaces algorithm, let’s actually discuss these eigenface representations:</p>
 <p><img alt="Eigenfaces matrix" src="images/eigenfaces_decomp_matrix.png" /></p>
-<p>After applying an eigenvalue decomposition to the matrix, <script type="math/tex">M</script>, we are left with a matrix <script type="math/tex">V</script>, containing <script type="math/tex">N</script> rows (our eigenvectors) each of dimensionality <script type="math/tex">K^{2}</script>.</p>
+<p>After applying an eigenvalue decomposition to the covariance matrix of <script type="math/tex">M</script> (or, equivalently, a Singular Value Decomposition of the mean-centered <script type="math/tex">M</script>), we are left with a matrix <script type="math/tex">V</script>, containing <script type="math/tex">N</script> rows (our eigenvectors) each of dimensionality <script type="math/tex">K^{2}</script>.</p>
 <p>Each row in the matrix above is an eigenface with <script type="math/tex">K^{2}</script> entries — exactly like our original image.</p>
 <p>What does this mean? Well, since each of these eigenface representations is actually a <script type="math/tex">K^{2}</script> vector, we can reshape it into a <script type="math/tex">K\times K</script> bitmap:</p>
 <p><img alt="Eigenfaces mean and components" src="images/eigenfaces_mean_and_components.png" /></p>
 <p>The image on the left is simply the average of all faces in our dataset, while the figures on the right show the most prominent deviations from the mean in our face dataset.</p>
-<p>This can be thought of as a visualization of the dimension in which people’s faces differ the most. Lighter regions indicate greater variation, where darker regions correspond to little to no variation. Here, we can see that our eigenface representation captures considerable variance in the eyes, hair, nose, lips, and cheek structure.</p>
+<p>This can be thought of as a visualization of the dimension in which people’s faces differ the most. Note that the values of an eigenface can be positive or negative and, for visualization, they are rescaled to the range of grey levels. Therefore, both very light and very dark regions indicate pixels that contribute strongly to that component (with opposite signs), whereas mid-grey regions correspond to little or no contribution. Here, we can see that our eigenface representation captures considerable variance in the eyes, hair, nose, lips, and cheek structure.</p>
 <p><strong>Identifying faces using Eigenfaces</strong></p>
-<p>Given our eigenface vectors, we can represent a new face by taking the dot product between the (flattened) input face image and the <script type="math/tex">N</script> eigenfaces. This allows us to represent each face as a linear combination of principal components:</p>
-<p>Query Face = 36% of Eigenface #1 + -8% of Eigenface #2 + … + 21% of Eigenface <script type="math/tex">N</script>
+<p>Given our eigenface vectors, we can represent a new face by first subtracting the mean face <script type="math/tex">\mu</script> from the (flattened) input face image <script type="math/tex">x</script>, and then taking the dot product between the result and each of the <script type="math/tex">N</script> eigenfaces. In matrix form, the weight vector of the face is <script type="math/tex">w = V(x-\mu)</script>. This allows us to represent each face as the mean face plus a linear combination of principal components:</p>
+<p>Query Face = Mean face + 0.36 · Eigenface #1 − 0.08 · Eigenface #2 + … + 0.21 · Eigenface <script type="math/tex">N</script>
 </p>
-<p>To perform the actual face identification, Sirovich and Kirby proposed taking the Euclidean distance between projected eigenface representations. This is, in essence, a k-NN classifier:</p>
+<p>The use of PCA to represent faces in a low-dimensional space was first proposed by Sirovich and Kirby (1987). Building on this idea, <a href="https://sites.cs.ucsb.edu/~mturk/Papers/mturk-CVPR91.pdf">Turk and Pentland (1991)</a> proposed the Eigenfaces method for face recognition, in which faces are identified by taking the Euclidean distance between their projected eigenface representations. This is, in essence, a nearest neighbor (1-NN) classifier:</p>
 <p><img alt="Eigenfaces face distances" src="images/eigenfaces_face_distances.png" /></p>
 <p>The smaller the Euclidean distance (denoted as the function <script type="math/tex">d</script>), the more similar the two faces are — the overall identification is found by taking the label associated with the face with the smallest Euclidean distance.</p>
 <p>For example, in the previous figure the top image pair has a distance of 0 because the two faces are identical (i.e., the same image).</p>
 <p>The middle image pair has a distance of 0.07 — while the images are different they contain the same face.</p>
 <p>The third image pair has a much larger distance (9.81), indicating that the two faces presented to the Eigenfaces algorithm are not the same person.</p>
-<p>In practice, we often do not rely on a simple <script type="math/tex">k</script>-NN algorithm for identification. Accuracy can be increased by using more advanced machine learning algorithms, such as Support Vector Machines (SVMs), Random Forests, etc. </p>
+<p>In practice, we often do not rely on a simple nearest neighbor algorithm for identification. Accuracy can be increased by using more advanced machine learning algorithms, such as Support Vector Machines (SVMs), Random Forests, etc. </p>
 <p><strong>Discussion</strong></p>
-<p>Eigenfaces was one of the first successful applications of PCA for face recognition and has stablished the foundation for more sophisticated methods in computer vision and pattern recognition.</p>
+<p>Eigenfaces was one of the first successful applications of PCA for face recognition and established the foundation for more sophisticated methods in computer vision and pattern recognition.</p>
 <p>Since a person's face is not represented by a digital photograph, but instead as a list of values (one for each eigenface in the database), significantly less space is needed for each face. Therefore, one of the main advantages of this method is efficiency: Reducing faces to weights on eigenfaces significantly reduces the amount of data to be processed. Another strength is that eigenfaces can generalize well to new faces not seen during training.</p>
 <p>However, eigenfaces also have some limitations. The method may struggle with variations in lighting, facial expressions, and pose. Also, it relies on a good alignment of faces in the images.</p>
 <!--
@@ -653,7 +671,44 @@ Para ejercicio: https://github.com/varunjain3/EigenFaces/blob/master/EigenFace_M
 
 -->
 
-<p>Various extensions have been made to this approach. The <a href="https://ieeexplore.ieee.org/abstract/document/531802">eigenfeatures</a> method combines facial metrics (measuring distance between facial features) with the eigenface representation. <a href="https://cseweb.ucsd.edu/classes/wi14/cse152-a/fisherface-pami97.pdf">Fisherfaces</a> use linear discriminant analysis (LDA) and are less sensitive to variations in lighting and facial pose. </p>
+<p>Various extensions have been made to this approach. The <a href="https://ieeexplore.ieee.org/abstract/document/531802">eigenfeatures</a> method combines facial metrics (measuring distance between facial features) with the eigenface representation. Fisherfaces, described next, use linear discriminant analysis (LDA) and are less sensitive to variations in lighting and facial expression.</p>
+<h3 id="fisherfaces">Fisherfaces<a class="headerlink" href="#fisherfaces" title="Permanent link">&para;</a></h3>
+<p><a href="https://cseweb.ucsd.edu/classes/wi14/cse152-a/fisherface-pami97.pdf">Fisherfaces</a> were proposed by Belhumeur, Hespanha and Kriegman in 1997 to address the main weakness of eigenfaces.</p>
+<p><strong>Motivation</strong></p>
+<p>PCA is an <em>unsupervised</em> method: it finds the directions of maximum variance of the whole dataset, without using the identity labels of the faces. However, not all variance is useful for recognition. Much of the variation between face images is due to changes in lighting or facial expression, and these changes can be larger than the differences between two different people. As a consequence, the main eigenfaces often capture illumination rather than identity. In fact, Belhumeur et al. observed that discarding the first three principal components improves the robustness of eigenfaces to lighting changes, although some useful information may also be lost.</p>
+<p>Fisherfaces take a <em>supervised</em> approach instead: since the training images are labeled with the identity of each person, we can look for the projection that best <strong>separates the classes</strong> (people), rather than the one that best represents the data.</p>
+<p><strong>Linear Discriminant Analysis (LDA)</strong></p>
+<p>LDA, also known as Fisher's Linear Discriminant (hence the name of the method), looks for a projection in which samples of the same class are close together and samples of different classes are far apart. Let us assume that we have <script type="math/tex">C</script> classes (people), where class <script type="math/tex">c</script> contains <script type="math/tex">n_c</script> flattened face images with mean <script type="math/tex">\mu_c</script>, and let <script type="math/tex">\mu</script> be the mean of all the images. We define two scatter matrices:</p>
+<ul>
+<li>The <strong>between-class scatter matrix</strong>, which measures how far the class means are from each other:</li>
+</ul>
+<p>
+<script type="math/tex; mode=display">S_B=\sum_{c=1}^{C} n_c\,(\mu_c-\mu)(\mu_c-\mu)^T</script>
+</p>
+<ul>
+<li>The <strong>within-class scatter matrix</strong>, which measures how spread out the images of each class are around their own mean:</li>
+</ul>
+<p>
+<script type="math/tex; mode=display">S_W=\sum_{c=1}^{C}\sum_{x \in \text{class } c}(x-\mu_c)(x-\mu_c)^T</script>
+</p>
+<p>LDA searches for the projection matrix <script type="math/tex">W</script> that maximizes the ratio between the between-class and the within-class scatter of the projected samples:</p>
+<p>
+<script type="math/tex; mode=display">W_{opt}=\arg\max_{W}\frac{\left|W^T S_B W\right|}{\left|W^T S_W W\right|}</script>
+</p>
+<p>The columns of <script type="math/tex">W_{opt}</script> are the eigenvectors of the generalized eigenvalue problem <script type="math/tex">S_B w_i=\lambda_i S_W w_i</script> with the largest eigenvalues. Since <script type="math/tex">S_B</script> is built from <script type="math/tex">C</script> class means, its rank is at most <script type="math/tex">C-1</script>, so LDA yields <strong>at most <script type="math/tex">C-1</script> useful projection directions</strong>. Reshaped as images, these vectors are called <strong>fisherfaces</strong>.</p>
+<p><strong>The small sample size problem</strong></p>
+<p>In face recognition, the number of training images <script type="math/tex">Z</script> is much smaller than the number of pixels <script type="math/tex">K^2</script>. Therefore, the <script type="math/tex">K^2 \times K^2</script> matrix <script type="math/tex">S_W</script> has rank at most <script type="math/tex">Z-C</script> and is singular, so the LDA problem above cannot be solved directly. Fisherfaces overcome this issue with a two-step projection:</p>
+<ol>
+<li>Apply PCA to reduce the dimensionality of the images to <script type="math/tex">Z-C</script>, so that the within-class scatter matrix becomes non-singular.</li>
+<li>Apply LDA in the reduced space to obtain at most <script type="math/tex">C-1</script> dimensions.</li>
+</ol>
+<p>The final projection is the composition of both steps: <script type="math/tex">W_{opt}^T=W_{lda}^T\,W_{pca}^T</script>.</p>
+<p><strong>Recognition</strong></p>
+<p>Recognition is performed exactly as with eigenfaces: the mean face is subtracted from the query image, the result is projected onto the fisherfaces, and the projected vector is compared with the projections of the known faces, for example using a nearest neighbor classifier.</p>
+<p><strong>Discussion</strong></p>
+<p>In the experiments of Belhumeur et al., Fisherfaces obtained much lower error rates than eigenfaces on datasets with strong variations in lighting and facial expression. In addition, the representation is very compact, since it has at most <script type="math/tex">C-1</script> dimensions.</p>
+<p>On the other hand, Fisherfaces require several training images per person, ideally covering the variations (e.g., lighting conditions) expected at test time, since LDA learns which variations should be ignored from the within-class scatter. Like eigenfaces, it is a linear method that relies on well-aligned faces, and it does not handle large changes in pose.</p>
+<p>Both methods are available in OpenCV (in the <code>face</code> module of <code>opencv-contrib-python</code>) through <code>cv2.face.EigenFaceRecognizer_create()</code> and <code>cv2.face.FisherFaceRecognizer_create()</code>.</p>
 
 
 
