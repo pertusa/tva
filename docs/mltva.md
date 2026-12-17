@@ -1,12 +1,12 @@
 # Machine Learning methods for Computer Vision
 
-As we have seen, before the deep learning era most computer vision methods used handcrafted features. The difficulty of selecting the most suitable features for a vision task has hindered the reliability of such methods for image detection, classification, and segmentation.
+As we have previously seen in TVA, before the deep learning era most computer vision methods used handcrafted features. The difficulty of selecting the most suitable features for a vision task has hindered the reliability of such methods for image detection, classification, and segmentation.
 
-Nonetheless, some traditional machine learning methods have been successfully applied to computer vision. In this unit, we will examine some of them, including fixed-length image representations built from local descriptors (Bag of Words), and face detection and recognition (Viola-Jones, and Eigenfaces/Fisherfaces, which rely on the dimensionality reduction techniques PCA and LDA), which have been successfully applied in the literature.
+Nonetheless, some traditional machine learning methods have been successfully applied to computer vision. In this unit we will examine some of them, including fixed-length image representations built from local descriptors (Bag of Words), and face detection and recognition (Viola-Jones, and Eigenfaces/Fisherfaces) which have been successfully applied in the literature.
 
 ## Bag of Features
 
-The Bag of Features (BoF) method, also known as Bag of Words (BoW), builds a single fixed-length representation of an image from its (variable number of) local descriptors. It is inspired by the bag-of-words model often used in the context of Natural Language Processing, hence its name. Note that BoW is an *encoding* rather than a dimensionality reduction technique: the size \(k\) of the resulting vector is often larger than the dimensionality of each local descriptor (e.g., 128 for SIFT).
+The Bag of Features (BoF) method, also known as Bag of Words (BoW), builds a single fixed-length representation of an image from its local descriptors. It is inspired by the bag-of-words model often used in the context of Natural Language Processing, hence its name. Note that BoW is an *encoding* rather than a dimensionality reduction technique: the size \(k\) of the resulting vector is often larger than the dimensionality of each local descriptor (e.g., 128 for SIFT).
 
 This section explains the BoW method formally.
 
